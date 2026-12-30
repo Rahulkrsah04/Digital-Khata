@@ -1,5 +1,5 @@
 /**
- * KhataBook – script.js
+ * Digital Khata – script.js
  * Handles: navbar scroll, dark mode, mobile menu,
  *          scroll animations, FAQ accordion, back-to-top,
  *          active nav link highlighting
@@ -162,7 +162,9 @@ backToTop.addEventListener('click', () => {
 ============================================================ */
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener('click', e => {
-    const target = document.querySelector(anchor.getAttribute('href'));
+    const href = anchor.getAttribute('href');
+    if (href === '#') return;
+    const target = document.querySelector(href);
     if (target) {
       e.preventDefault();
       const offset = target.getBoundingClientRect().top + window.scrollY - 80;
@@ -217,19 +219,6 @@ function animateCounter(el, target, duration = 1500) {
 }
 
 // Observe the trust text for counter trigger
-const trustText = document.querySelector('.trust-text strong');
-if (trustText) {
-  const counterObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        animateCounter(trustText, 50000);
-        counterObserver.disconnect();
-      }
-    });
-  }, { threshold: 0.5 });
-  counterObserver.observe(trustText);
-}
-
 /* ============================================================
    10. NAVBAR link click – close mobile menu & smooth scroll
 ============================================================ */
