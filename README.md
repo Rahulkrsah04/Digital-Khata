@@ -1,6 +1,45 @@
 # Digital Khata
 
-Digital Khata is a small-business ledger for managing customer credit (udhaar), received payments, expenses, and basic invoices. The original HTML/CSS landing and authentication pages are retained and connected to a persistent Node.js/SQLite backend.
+A full-stack digital ledger for Indian small businesses to manage customer udhaar, received payments, expenses and simple invoices in one place.
+
+**Live demo:** [digital-khata-tt8q.onrender.com](https://digital-khata-tt8q.onrender.com)
+
+> **Demo notice:** This website is hosted on Render's free tier. Use fictional details only; local database records may be erased after sleep, restart or redeploy.
+
+## Features
+
+- Account registration, login, logout and account settings
+- Customer profiles and customer-wise sales and payment ledger
+- Automatic outstanding balance and advance payment calculation
+- Expense management, revenue summaries and dashboard analytics
+- WhatsApp reminder message preparation
+- Printable sale invoices and PDF saving through the browser
+- CSV exports, database backup utility and transaction void history
+- Responsive layouts with light and dark mode
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | HTML, CSS, Vanilla JavaScript |
+| Backend | Node.js HTTP API |
+| Database | SQLite (`node:sqlite`) |
+| Authentication | Scrypt password hashing, random session tokens, HttpOnly cookies |
+| Version control | Git and GitHub |
+| Hosting | Render Free Web Service (demo) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Browser] --> B[Node.js HTTP API]
+    B --> C[Authentication and validation]
+    C --> D[SQLite database]
+    D --> B
+    B --> A
+```
+
+The server owns authentication, data validation and account-specific queries; the frontend displays the resulting ledger and analytics.
 
 ## Start locally
 
@@ -30,6 +69,8 @@ Each account is independent. Amounts are stored as integer paise. The dashboard 
 
 ## Deployment
 
+The live demo is deployed from the `main` branch to Render with HTTPS and automatic deployment enabled. The public health endpoint is [`/api/health`](https://digital-khata-tt8q.onrender.com/api/health).
+
 Deploy as a Node web service (or the included Dockerfile) with Node 24, start command `npm start`, environment `NODE_ENV=production`, an HTTPS public URL, and a **persistent writable volume** configured via `DATA_DIR`. The server uses the hosting provider's `PORT` variable and exposes `/api/health` for health checks.
 
 A single server instance with a local persistent SQLite volume is intended for this version. Static hosting cannot run the API. An ephemeral free hosting file system can lose all records on sleep, redeploy or restart; never put actual shop records into an ephemeral demo. Set `DEMO_MODE=1` to show an in-app temporary storage warning. The Dockerfile enables secure cookies for HTTPS production hosting; for local container testing set `NODE_ENV=development`. Do not provision paid hosting without the account owner's approval.
@@ -53,3 +94,5 @@ This is a functional, single-instance MVP. It records payments and prepares What
 ## Verification
 
 `npm test` exercises authentication, authorization, customer and ledger records, amount validation, calculation in paise, voiding entries, cross-account isolation, logout and persistence across a server restart.
+
+Live HTTPS API smoke testing passed for signup, login, customer creation, sale/invoice recording, payment recording, expense recording, balance calculation and logout/login. Full visual browser testing is pending.
