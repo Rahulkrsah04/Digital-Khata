@@ -166,7 +166,16 @@ const server=http.createServer(async(req,res)=>{
   if(!files.has(file))throw error(404,'Not found.');
   if(file==='dashboard.html'&&!user(req)){res.writeHead(302,{Location:'/login.html','Cache-Control':'no-store'});return res.end();}
   res.writeHead(200,{'Content-Type':mime[path.extname(file)],'Cache-Control':'no-store'});
-  if(req.method==='HEAD')return res.end();fs.createReadStream(path.join(root,file)).pipe(res);
+  if(req.method==='HEAD')return res.end();
+  if(process.env.DEMO_MODE==='1'&&file.endsWith('.html')){
+   const notice='<p role="note" style="background:#fff3cd;color:#664d03;border:1px solid #ffecb5;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;line-height:1.5"><strong>Free hosting demo:</strong> Use fictional details only. Accounts and ledger records may be erased when the server sleeps, restarts, or redeploys.</p>';
+   let html=fs.readFileSync(path.join(root,file),'utf8');
+   if(file==='index.html')html=html.replace('<div class="hero-btns">',notice+'<div class="hero-btns">');
+   else if(file==='dashboard.html')html=html.replace('<div class="dashboard-content">','<div class="dashboard-content">'+notice);
+   else html=html.replace(/<form class="auth-form[^"]*"[^>]*>/,tag=>tag+notice);
+   return res.end(html);
+  }
+  fs.createReadStream(path.join(root,file)).pipe(res);
  }catch(e){if(!e.status)console.error(e);if(!res.headersSent)json(res,e.status||500,{error:e.status?e.message:'Something went wrong. Please try again.'});else res.end();}
 });
 const port=Number(process.env.PORT||3000);

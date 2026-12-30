@@ -8,7 +8,7 @@ const path=require('node:path');
 const data=fs.mkdtempSync(path.join(os.tmpdir(),'dk-test-'));
 let child,base;
 async function start(){
- child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,PORT:'0',DATA_DIR:data,NODE_ENV:'test'},stdio:['ignore','pipe','pipe']});
+ child=spawn(process.execPath,['server.js'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,PORT:'0',DATA_DIR:data,NODE_ENV:'test',DEMO_MODE:'1'},stdio:['ignore','pipe','pipe']});
  await new Promise((resolve,reject)=>{child.stdout.on('data',chunk=>{const m=String(chunk).match(/port (\d+)/);if(m){base='http://127.0.0.1:'+m[1];resolve();}});child.on('error',reject);child.on('exit',code=>reject(Error('Server exited '+code)));});
 }
 async function stop(){if(!child||child.exitCode!==null)return;await new Promise(r=>{child.once('exit',r);child.kill();});}
@@ -19,6 +19,8 @@ async function call(route,method='GET',data,cookie,extra={}){
 }
 const signup=email=>call('/api/signup','POST',{fullName:'Test Owner',businessName:'Test Shop',email,mobile:'9876543210',password:'test-pass-123'});
 test('real auth, ledger totals, ownership, validation, void history, restart persistence',async()=>{
+ assert.match(await (await fetch(base+'/')).text(),/Free hosting demo/);
+ assert.match(await (await fetch(base+'/signup.html')).text(),/Use fictional details only/);
  assert.equal((await call('/api/state')).status,401);
  assert.equal((await fetch(base+'/dashboard.html',{redirect:'manual'})).status,302);
  assert.equal((await fetch(base+'/data/khata.sqlite')).status,404);

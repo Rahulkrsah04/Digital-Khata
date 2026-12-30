@@ -9,7 +9,7 @@ Install **Node.js 22.13+ (Node 24 recommended)** and Git. No third-party npm dep
 ```bash
 git clone https://github.com/Rahulkrsah04/Digital-Khata.git
 cd Digital-Khata
-git checkout feature/working-digital-khata
+git checkout main
 npm start
 ```
 
@@ -32,7 +32,7 @@ Each account is independent. Amounts are stored as integer paise. The dashboard 
 
 Deploy as a Node web service (or the included Dockerfile) with Node 24, start command `npm start`, environment `NODE_ENV=production`, an HTTPS public URL, and a **persistent writable volume** configured via `DATA_DIR`. The server uses the hosting provider's `PORT` variable and exposes `/api/health` for health checks.
 
-A single server instance with a local persistent SQLite volume is intended for this version. Static hosting cannot run the API. An ephemeral free hosting file system can lose all records on redeploy or restart; never put actual shop records into an ephemeral demo. The Dockerfile enables secure cookies for HTTPS production hosting; for local container testing set `NODE_ENV=development`. Do not provision paid hosting without the account owner's approval.
+A single server instance with a local persistent SQLite volume is intended for this version. Static hosting cannot run the API. An ephemeral free hosting file system can lose all records on sleep, redeploy or restart; never put actual shop records into an ephemeral demo. Set `DEMO_MODE=1` to show an in-app temporary storage warning. The Dockerfile enables secure cookies for HTTPS production hosting; for local container testing set `NODE_ENV=development`. Do not provision paid hosting without the account owner's approval.
 
 ## Backup and security
 
